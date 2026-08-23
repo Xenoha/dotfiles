@@ -11,7 +11,7 @@ return {
 				javascriptreact = { 'biome' },
 				typescriptreact = { 'biome' },
 				svelte = { 'prettier' },
-				vue = { 'biome', 'prettier' },
+				vue = { 'biome' },
 				css = { 'prettier' },
 				html = { 'prettier' },
 				json = { 'biome' },
