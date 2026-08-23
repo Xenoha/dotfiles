@@ -1,8 +1,9 @@
 return {
-	'neovim/nvim-lspconfig',
+	-- LSP configuration using native vim.lsp (Neovim 0.12+)
+	-- No nvim-lspconfig dependency needed
+	'williamboman/mason.nvim',
 	event = { 'BufReadPre', 'BufNewFile' },
 	dependencies = {
-		'williamboman/mason.nvim',
 		'williamboman/mason-lspconfig.nvim',
 		'saghen/blink.cmp',
 		{ 'antosha417/nvim-lsp-file-operations', config = true },
@@ -20,8 +21,6 @@ return {
 	config = function()
 		-- import blink.cmp for capabilities
 		local blink_cmp = require 'blink.cmp'
-		-- import lspconfig util for root_dir functions
-		local util = require 'lspconfig.util'
 
 		local keymap = vim.keymap -- for conciseness
 
@@ -29,48 +28,46 @@ return {
 			group = vim.api.nvim_create_augroup('UserLspConfig', {}),
 			callback = function(ev)
 				-- Buffer local mappings.
-				-- See `:help vim.lsp.*` for documentation on any of the below functions
 				local opts = { buffer = ev.buf, silent = true }
 
-				-- set keybinds
 				opts.desc = 'Show LSP references'
-				keymap.set('n', 'gR', '<cmd>Telescope lsp_references<CR>', opts) -- show definition, references
+				keymap.set('n', 'gR', function() Snacks.picker.lsp_references() end, opts)
 
 				opts.desc = 'Go to declaration'
-				keymap.set('n', 'gD', vim.lsp.buf.declaration, opts) -- go to declaration
+				keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
 
 				opts.desc = 'Show LSP definitions'
-				keymap.set('n', 'gd', '<cmd>Telescope lsp_definitions<CR>', opts) -- show lsp definitions
+				keymap.set('n', 'gd', function() Snacks.picker.lsp_definitions() end, opts)
 
 				opts.desc = 'Show LSP implementations'
-				keymap.set('n', 'gi', '<cmd>Telescope lsp_implementations<CR>', opts) -- show lsp implementations
+				keymap.set('n', 'gi', function() Snacks.picker.lsp_implementations() end, opts)
 
 				opts.desc = 'Show LSP type definitions'
-				keymap.set('n', 'gt', '<cmd>Telescope lsp_type_definitions<CR>', opts) -- show lsp type definitions
+				keymap.set('n', 'gt', function() Snacks.picker.lsp_type_definitions() end, opts)
 
 				opts.desc = 'See available code actions'
-				keymap.set({ 'n', 'v' }, '<leader>ca', vim.lsp.buf.code_action, opts) -- see available code actions, in visual mode will apply to selection
+				keymap.set({ 'n', 'v' }, '<leader>ca', vim.lsp.buf.code_action, opts)
 
 				opts.desc = 'Smart rename'
-				keymap.set('n', '<leader>rn', vim.lsp.buf.rename, opts) -- smart rename
+				keymap.set('n', '<leader>rn', vim.lsp.buf.rename, opts)
 
 				opts.desc = 'Show buffer diagnostics'
-				keymap.set('n', '<leader>D', '<cmd>Telescope diagnostics bufnr=0<CR>', opts) -- show  diagnostics for file
+				keymap.set('n', '<leader>D', function() Snacks.picker.diagnostics_buffer() end, opts)
 
 				opts.desc = 'Show line diagnostics'
-				keymap.set('n', '<leader>d', vim.diagnostic.open_float, opts) -- show diagnostics for line
+				keymap.set('n', '<leader>d', vim.diagnostic.open_float, opts)
 
 				opts.desc = 'Go to previous diagnostic'
-				keymap.set('n', '[d', function() vim.diagnostic.jump({ count = -1 }) end, opts) -- jump to previous diagnostic in buffer
+				keymap.set('n', '[d', function() vim.diagnostic.jump({ count = -1 }) end, opts)
 
 				opts.desc = 'Go to next diagnostic'
-				keymap.set('n', ']d', function() vim.diagnostic.jump({ count = 1 }) end, opts) -- jump to next diagnostic in buffer
+				keymap.set('n', ']d', function() vim.diagnostic.jump({ count = 1 }) end, opts)
 
 				opts.desc = 'Show documentation for what is under cursor'
-				keymap.set('n', 'K', vim.lsp.buf.hover, opts) -- show documentation for what is under cursor
+				keymap.set('n', 'K', vim.lsp.buf.hover, opts)
 
 				opts.desc = 'Restart LSP'
-				keymap.set('n', '<leader>rs', ':LspRestart<CR>', opts) -- mapping to restart lsp if necessary
+				keymap.set('n', '<leader>rs', ':LspRestart<CR>', opts)
 			end,
 		})
 
@@ -80,7 +77,7 @@ return {
 		-- Set consistent offset encoding to prevent conflicts
 		capabilities.offsetEncoding = { 'utf-16' }
 
-		-- Configure diagnostic signs using the modern approach
+		-- Configure diagnostic signs
 		vim.diagnostic.config {
 			signs = {
 				text = {
@@ -91,6 +88,17 @@ return {
 				},
 			},
 		}
+
+		-- Helper: find root directory by matching file patterns
+		local function find_root(bufnr, root_files)
+			local fname = vim.api.nvim_buf_get_name(bufnr)
+			local root = vim.fs.dirname(vim.fs.find(root_files, { path = fname, upward = true })[1])
+			return root
+		end
+
+		-----------------------------------------------------------
+		-- Server configurations
+		-----------------------------------------------------------
 
 		vim.lsp.config('ts_ls', {
 			capabilities = capabilities,
@@ -125,47 +133,11 @@ return {
 			},
 		})
 
-		--vim.lsp.config('vtsls', {
-		--	filetypes = { 'vue' },
-		--})
-
-		--vim.lsp.config('vue_ls', {
-		--	init_options = {
-		--		vue = {
-		--			hybridMode = false,
-		--		},
-		--	},
-		--	settings = {
-		--		typescript = {
-		--			inlayHints = {
-		--				enabled = true,
-		--				exclude = { 'vue' },
-		--				enumMemberValues = {
-		--					enabled = true,
-		--				},
-		--				functionLikeReturnTypes = {
-		--					enabled = true,
-		--				},
-		--				propertyDeclarationTypes = {
-		--					enabled = true,
-		--				},
-		--				parameterTypes = {
-		--					enabled = true,
-		--					suppressWhenArgumentMatchesName = true,
-		--				},
-		--				variableTypes = {
-		--					enabled = true,
-		--				},
-		--			},
-		--		},
-		--	},
-		--})
-
 		-- Explicitly disable vue_ls to prevent conflicts with ts_ls + Vue plugin
 		vim.lsp.config('vue_ls', {
 			enabled = false,
 			autostart = false,
-			filetypes = {}, -- Remove all filetypes
+			filetypes = {},
 		})
 
 		vim.lsp.config('biome', {
@@ -173,11 +145,8 @@ return {
 			filetypes = { 'astro', 'css', 'graphql', 'html', 'javascript', 'javascriptreact', 'json', 'jsonc', 'svelte', 'typescript', 'typescriptreact', 'vue' },
 			workspace_required = true,
 			root_dir = function(bufnr, on_dir)
-				local fname = vim.api.nvim_buf_get_name(bufnr)
-				local root_files = { 'biome.json', 'biome.jsonc' }
-				root_files = util.insert_package_json(root_files, 'biome', fname)
-				local root_dir = vim.fs.dirname(vim.fs.find(root_files, { path = fname, upward = true })[1])
-				on_dir(root_dir)
+				local root = find_root(bufnr, { 'biome.json', 'biome.jsonc' })
+				on_dir(root)
 			end,
 		})
 
@@ -187,7 +156,6 @@ return {
 				vim.api.nvim_create_autocmd('BufWritePost', {
 					pattern = { '*.js', '*.ts' },
 					callback = function(ctx)
-						-- Here use ctx.match instead of ctx.file
 						client.notify('$/onDidChangeTsOrJsFile', { uri = ctx.match })
 					end,
 				})
@@ -208,7 +176,6 @@ return {
 			capabilities = capabilities,
 			settings = {
 				Lua = {
-					-- make the language server recognize "vim" global
 					diagnostics = {
 						globals = { 'vim' },
 					},
@@ -219,6 +186,45 @@ return {
 			},
 		})
 
-		vim.lsp.enable { 'lua_ls', 'graphql', 'emmet_ls', 'svelte', 'ts_ls', 'biome' }
+		-- Previously orphaned servers (installed by Mason but never configured)
+		vim.lsp.config('html', {
+			capabilities = capabilities,
+			filetypes = { 'html', 'templ' },
+		})
+
+		vim.lsp.config('cssls', {
+			capabilities = capabilities,
+			filetypes = { 'css', 'scss', 'less' },
+		})
+
+		vim.lsp.config('tailwindcss', {
+			capabilities = capabilities,
+			filetypes = { 'html', 'css', 'scss', 'javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'svelte', 'vue' },
+		})
+
+		vim.lsp.config('prismals', {
+			capabilities = capabilities,
+			filetypes = { 'prisma' },
+		})
+
+		vim.lsp.config('pyright', {
+			capabilities = capabilities,
+			filetypes = { 'python' },
+		})
+
+		-- Enable all configured servers
+		vim.lsp.enable {
+			'lua_ls',
+			'graphql',
+			'emmet_ls',
+			'svelte',
+			'ts_ls',
+			'biome',
+			'html',
+			'cssls',
+			'tailwindcss',
+			'prismals',
+			'pyright',
+		}
 	end,
 }

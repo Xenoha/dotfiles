@@ -35,4 +35,4 @@ keymap.set("n", "<leader>tf", "<cmd>tabnew %<CR>", { desc = "Open current buffer
 keymap.set("n", "<leader>df", "<cmd>lua vim.diagnostic.open_float()<CR>", { desc = "Show diagnostics in float" })
 keymap.set("n", "<leader>dp", function() vim.diagnostic.jump({ count = -1 }) end, { desc = "Go to previous diagnostic" })
 keymap.set("n", "<leader>dn", function() vim.diagnostic.jump({ count = 1 }) end, { desc = "Go to next diagnostic" })
-keymap.set("n", "<leader>ts", "<cmd>Telescope lsp_workspace_symbols<CR>", { desc = "TypeScript workspace symbols" })
+keymap.set("n", "<leader>ts", function() Snacks.picker.lsp_symbols() end, { desc = "TypeScript workspace symbols" })
