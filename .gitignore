@@ -1,0 +1,6 @@
+# Neovim
+nvim/.config/nvim/lazy-lock.json
+nvim/.config/nvim/.git/
+
+# OS
+.DS_Store
