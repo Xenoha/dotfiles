@@ -40,6 +40,14 @@ return {
 			},
 			-- DISABLE automatic installation to prevent auto-configuration with defaults
 			automatic_installation = false,
+			-- mason-lspconfig 2.x auto-enables installed servers via vim.lsp.enable()
+			-- (the modern 0.11+ path — no manual vim.lsp.enable list needed). Our
+			-- per-server vim.lsp.config(...) customizations in lspconfig.lua merge on
+			-- top of nvim-lspconfig's shipped lsp/ defaults. Exclude vue_ls: we drive
+			-- Vue through ts_ls + the @vue/typescript-plugin, not the standalone server.
+			automatic_enable = {
+				exclude = { 'vue_ls' },
+			},
 		}
 
 		local mason_tool_installer = require 'mason-tool-installer'

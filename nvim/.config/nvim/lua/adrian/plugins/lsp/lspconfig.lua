@@ -1,9 +1,16 @@
 return {
-	-- LSP configuration using native vim.lsp (Neovim 0.12+)
-	-- No nvim-lspconfig dependency needed
-	'williamboman/mason.nvim',
+	-- LSP configuration using native vim.lsp (Neovim 0.11+/0.12).
+	-- We drive config with vim.lsp.config/vim.lsp.enable, but STILL depend on
+	-- nvim-lspconfig: on modern Neovim it is no longer a framework — it just ships
+	-- the `lsp/<server>.lua` data files (default `cmd` + `root_markers`) that
+	-- `vim.lsp.config` merges with. Without it, our configs have no `cmd`/root and
+	-- servers never start (nothing attaches → no hover, biome LSP unavailable).
+	-- NOTE: keyed on nvim-lspconfig (NOT mason.nvim) so this spec doesn't merge
+	-- with mason.lua's mason.nvim spec and drop this file's config().
+	'neovim/nvim-lspconfig',
 	event = { 'BufReadPre', 'BufNewFile' },
 	dependencies = {
+		'williamboman/mason.nvim',
 		'williamboman/mason-lspconfig.nvim',
 		'saghen/blink.cmp',
 		{ 'antosha417/nvim-lsp-file-operations', config = true },
@@ -212,19 +219,9 @@ return {
 			filetypes = { 'python' },
 		})
 
-		-- Enable all configured servers
-		vim.lsp.enable {
-			'lua_ls',
-			'graphql',
-			'emmet_ls',
-			'svelte',
-			'ts_ls',
-			'biome',
-			'html',
-			'cssls',
-			'tailwindcss',
-			'prismals',
-			'pyright',
-		}
+		-- Server ENABLING is handled by mason-lspconfig's `automatic_enable` (2.x,
+		-- modern 0.11+ path). We only DEFINE/customize configs here via
+		-- vim.lsp.config(...); those merge on top of nvim-lspconfig's shipped lsp/
+		-- defaults (cmd + root_markers) and are then enabled by mason-lspconfig.
 	end,
 }
