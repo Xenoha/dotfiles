@@ -1,162 +1,116 @@
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
+# Enable Powerlevel10k instant prompt. Must stay near the top.
+# Caches the prompt so it renders instantly while the rest of .zshrc loads.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-# If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
-
-# Path to your Oh My Zsh installation.
+# --- Oh My Zsh ---
 export ZSH="$HOME/.oh-my-zsh"
-
-# Set name of the theme to load --- if set to "random", it will
-# load a random theme each time Oh My Zsh is loaded, in which case,
-# to know which specific one was loaded, run: echo $RANDOM_THEME
-# See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
 ZSH_THEME="powerlevel10k/powerlevel10k"
 
-# Set list of themes to pick from when loading at random
-# Setting this variable when ZSH_THEME=random will cause zsh to load
-# a theme from this variable instead of looking in $ZSH/themes/
-# If set to an empty array, this variable will have no effect.
-# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
+# Plugins:
+#   fzf-tab          - fuzzy completion menu (replaces zsh-autocomplete)
+#   fzf              - Ctrl+R history search, Ctrl+T file finder, Alt+C cd finder
+#   git              - git aliases (gst, gco, gp, etc.)
+#   aws              - aws CLI completions
+#   docker           - docker completions and aliases
+#   docker-compose   - docker-compose completions
+#   nvm              - lazy-loads nvm for faster startup
+#   ssh              - ssh host completions from ~/.ssh/config
+#   sudo             - press Esc twice to prepend sudo to current command
+#   zsh-autosuggestions      - inline grey suggestions from history
+#   fast-syntax-highlighting - real-time command coloring
+plugins=(fzf-tab fzf git aws docker docker-compose nvm ssh sudo zsh-autosuggestions fast-syntax-highlighting)
 
-# Uncomment the following line to use case-sensitive completion.
-# CASE_SENSITIVE="true"
-
-# Uncomment the following line to use hyphen-insensitive completion.
-# Case-sensitive completion must be off. _ and - will be interchangeable.
-# HYPHEN_INSENSITIVE="true"
-
-# Uncomment one of the following lines to change the auto-update behavior
-# zstyle ':omz:update' mode disabled  # disable automatic updates
-# zstyle ':omz:update' mode auto      # update automatically without asking
-# zstyle ':omz:update' mode reminder  # just remind me to update when it's time
-
-# Uncomment the following line to change how often to auto-update (in days).
-# zstyle ':omz:update' frequency 13
-
-# Uncomment the following line if pasting URLs and other text is messed up.
-# DISABLE_MAGIC_FUNCTIONS="true"
-
-# Uncomment the following line to disable colors in ls.
-# DISABLE_LS_COLORS="true"
-
-# Uncomment the following line to disable auto-setting terminal title.
-# DISABLE_AUTO_TITLE="true"
-
-# Uncomment the following line to enable command auto-correction.
-# ENABLE_CORRECTION="true"
-
-# Uncomment the following line to display red dots whilst waiting for completion.
-# You can also set it to another string to have that shown instead of the default red dots.
-# e.g. COMPLETION_WAITING_DOTS="%F{yellow}waiting...%f"
-# Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
-# COMPLETION_WAITING_DOTS="true"
-
-# Uncomment the following line if you want to disable marking untracked files
-# under VCS as dirty. This makes repository status check for large repositories
-# much, much faster.
-# DISABLE_UNTRACKED_FILES_DIRTY="true"
-
-# Uncomment the following line if you want to change the command execution time
-# stamp shown in the history command output.
-# You can set one of the optional three formats:
-# "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
-# or set a custom format using the strftime function format specifications,
-# see 'man strftime' for details.
-# HIST_STAMPS="mm/dd/yyyy"
-
-# Would you like to use another custom folder than $ZSH/custom?
-# ZSH_CUSTOM=/path/to/new-custom-folder
-
-# Which plugins would you like to load?
-# Standard plugins can be found in $ZSH/plugins/
-# Custom plugins may be added to $ZSH_CUSTOM/plugins/
-# Example format: plugins=(rails git textmate ruby lighthouse)
-# Add wisely, as too many plugins slow down shell startup.
-plugins=(git aws docker docker-compose nvm node nodenv ssh sudo vscode zsh-autosuggestions fast-syntax-highlighting zsh-autocomplete)
-
-source $ZSH/oh-my-zsh.sh
-
-# User configuration
-
-# export MANPATH="/usr/local/man:$MANPATH"
-
-# You may need to manually set your language environment
-# export LANG=en_US.UTF-8
-
-# Preferred editor for local and remote sessions
-# if [[ -n $SSH_CONNECTION ]]; then
-#   export EDITOR='vim'
-# else
-#   export EDITOR='nvim'
-# fi
-
-# Compilation flags
-# export ARCHFLAGS="-arch $(uname -m)"
-
-# Set personal aliases, overriding those provided by Oh My Zsh libs,
-# plugins, and themes. Aliases can be placed here, though Oh My Zsh
-# users are encouraged to define aliases within a top-level file in
-# the $ZSH_CUSTOM folder, with .zsh extension. Examples:
-# - $ZSH_CUSTOM/aliases.zsh
-# - $ZSH_CUSTOM/macos.zsh
-# For a full list of active aliases, run `alias`.
-#
-# Example aliases
-# alias zshconfig="mate ~/.zshrc"
-# alias ohmyzsh="mate ~/.oh-my-zsh"
-
-# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+# --- Homebrew ---
+# Set up Linuxbrew paths, manpages, and completions
+# Must come before oh-my-zsh so plugins (e.g. fzf) can find Homebrew-installed binaries
 eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 
+# Load Oh My Zsh framework (must come after theme/plugin config)
+source $ZSH/oh-my-zsh.sh
+
+# --- Prompt ---
+# Load Powerlevel10k theme config (generated by `p10k configure`)
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# --- NVM (Node Version Manager) ---
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
-# pnpm
+# --- pnpm (fast Node package manager) ---
 export PNPM_HOME="$HOME/.local/share/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end
 
-# bun completions
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
-
-# bun
+# --- Bun (JS runtime/bundler) ---
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"  # Load bun tab completions
 export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-export PATH="$HOME/.local/bin:$PATH"
 
-# history setup
+# --- Android SDK (for Capacitor mobile builds) ---
+export ANDROID_HOME=/home/linuxbrew/.linuxbrew/share/android-commandlinetools
+export ANDROID_SDK_ROOT=$ANDROID_HOME  # Legacy var, some tools still read this
+export JAVA_HOME=/home/linuxbrew/.linuxbrew/opt/openjdk@21
+
+# --- PATH (consolidated, evaluated left-to-right so earlier entries win) ---
+export PATH="$HOME/.local/bin:$PNPM_HOME/bin:$BUN_INSTALL/bin:$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/35.0.0:$PATH"
+
+# --- fzf configuration ---
+# Use fd instead of find for file searching (faster, respects .gitignore)
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+# Preview files with bat in Ctrl+T, directories with eza in Alt+C
+export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:500 {}'"
+export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --icons=always --color=always {}'"
+
+# --- fzf-tab configuration ---
+# Use tmux popup if in tmux, otherwise default
+zstyle ':fzf-tab:*' fzf-command fzf
+# Preview directory contents when completing cd
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always --icons=always $realpath'
+# Preview file contents when completing cat/bat/vim etc
+zstyle ':fzf-tab:complete:(cat|bat|vim|nvim|code):*' fzf-preview 'bat --color=always --style=numbers --line-range=:200 $realpath 2>/dev/null || cat $realpath'
+
+# --- delta (git diff pager) ---
+# Configure git to use delta for diffs (only needs to run once, but harmless to repeat)
+git config --global core.pager "delta"
+git config --global interactive.diffFilter "delta --color-only"
+git config --global delta.navigate true
+git config --global delta.side-by-side true
+git config --global merge.conflictStyle "zdiff3"
+
+# --- History ---
 HISTFILE=$HOME/.zhistory
-SAVEHIST=1000
-HISTSIZE=999
-setopt share_history
-setopt hist_expire_dups_first
-setopt hist_ignore_dups
-setopt hist_verify
+SAVEHIST=10000         # Max entries saved to file
+HISTSIZE=10000         # Max entries kept in memory
+setopt share_history          # Share history across all open terminals
+setopt hist_expire_dups_first # Drop duplicate entries first when trimming
+setopt hist_ignore_dups       # Don't record consecutive duplicates
+setopt hist_verify            # Show expanded history command before executing
+setopt hist_ignore_space      # Don't record commands starting with a space
 
-# completion using arrow keys (based on history)
-bindkey '^[[A' history-search-backward
-bindkey '^[[B' history-search-forward
+# --- Keybindings ---
+bindkey '^[[A' history-search-backward  # Up arrow: search history matching current input
+bindkey '^[[B' history-search-forward   # Down arrow: search forward
 
-
-
-# ---- Eza (better ls) -----
-alias ls="eza --icons=always"
-
-# ---- Zoxide (better cd) ----
+# --- Tools ---
+# Zoxide: smarter cd that learns your most-used directories
 eval "$(zoxide init zsh)"
-alias cd="z"
 
-# Quick memory check alias
+# --- Aliases ---
+alias ls="eza --icons=always"           # Modern ls with icons
+alias ll="eza -la --icons=always --git" # Long list with git status
+alias lt="eza --tree --level=2 --icons=always"  # Tree view
+alias cd="z"                            # Override cd with zoxide (must come after zoxide init)
+alias cat="bat --paging=never"          # Syntax-highlighted cat
+alias grep="rg"                         # Use ripgrep (faster, smarter)
+alias find="fd"                         # Use fd (faster, simpler syntax)
+alias diff="delta"                      # Use delta for diffs
 alias memcheck='free -h && echo "Top memory users:" && ps aux --sort=-%mem | head -5'
 
+# --- Kiro shell integration ---
+# Enables rich terminal features when running inside Kiro
 [[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
+
+# Source untracked local secrets/overrides if present (values live outside git)
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
